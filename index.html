@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep-Tech Finance Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+--bg:#F5F5F7;--surface:#FFFFFF;--border:#E5E5EA;--border-light:#F2F2F7;
+--t1:#1D1D1F;--t2:#6E6E73;--t3:#AEAEB2;--blue:#0071E3;--blue-s:#EBF3FE;
+--green:#30D158;--green-s:#EAFAF0;--red:#FF3B30;--red-s:#FFF0EF;
+--orange:#FF9F0A;--orange-s:#FFF8EC;--purple:#BF5AF2;--purple-s:#F7EEFE;
+--teal:#32ADE6;--teal-s:#EBF7FD;--accent:#0071E3;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--t1);display:flex;font-size:14px;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+.sidebar{width:220px;height:100vh;position:fixed;background:rgba(255,255,255,0.92);backdrop-filter:blur(24px);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:10}
+.logo{display:flex;align-items:center;gap:10px;padding:18px 18px 14px}
+.logo-ic{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#0071E3,#32ADE6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px}
+.logo-tx{font-weight:700;font-size:15px;letter-spacing:-.3px}
+.logo-sub{font-size:10px;color:var(--t3);font-weight:500}
+.nav{flex:1;overflow-y:auto;padding:6px 10px}
+.nav-sec{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);font-weight:700;padding:12px 10px 5px}
+.nav-i{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;margin-bottom:1px}
+.nav-i:hover{background:var(--border-light)}
+.nav-i.active{background:var(--blue-s);color:var(--blue);font-weight:600}
+.nav-i svg{width:16px;height:16px;stroke-width:2}
+.foot{padding:12px;border-top:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#0071E3,#32ADE6);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.foot-tx b{font-size:12px;display:block}.foot-tx span{font-size:10px;color:var(--t3)}
+.main{margin-left:220px;flex:1;min-height:100vh}
+.topbar{height:60px;position:sticky;top:0;background:rgba(255,255,255,0.92);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:9}
+.tb-l h1{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.tb-l p{font-size:12px;color:var(--t2)}
+.tb-r{display:flex;align-items:center;gap:14px}
+.tabs{display:flex;gap:2px;background:var(--border-light);padding:3px;border-radius:9px}
+.tab{padding:5px 12px;font-size:12px;font-weight:600;color:var(--t2);border-radius:7px;cursor:pointer}
+.tab.active{background:#fff;color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.exp{background:var(--blue);color:#fff;padding:7px 14px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;border:none}
+.wrap{padding:22px 24px}
+.page{display:none}.page.active{display:block;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.bc{font-size:12px;color:var(--t2);margin-bottom:14px}.bc a{color:var(--blue);font-weight:600;cursor:pointer}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.g31{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px}
+.g13{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-bottom:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px}
+.card:hover{box-shadow:0 6px 20px rgba(0,0,0,.07)}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+.kpi:hover{box-shadow:0 6px 20px rgba(0,0,0,.07)}
+.kpi-ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.kpi-ic svg{width:18px;height:18px;stroke:#fff;stroke-width:2.2}
+.kpi-lb{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);font-weight:600}
+.kpi-vl{font-size:23px;font-weight:700;letter-spacing:-.5px;margin:3px 0 6px}
+.pill{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.p-up{background:var(--green-s);color:#1A9E42}.p-dn{background:var(--red-s);color:#CC2F26}.p-wn{background:var(--orange-s);color:#C07500}
+.kpi-ft{font-size:11px;color:var(--t3)}
+.ch-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.ch-t{font-size:14px;font-weight:700}.ch-s{font-size:11.5px;color:var(--t2);margin-bottom:10px}
+.legend{display:flex;gap:14px;margin-bottom:8px;flex-wrap:wrap}
+.lg{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--t2);font-weight:500}
+.lg-d{width:9px;height:9px;border-radius:3px}
+.cv{position:relative;height:230px}
+.alert{display:flex;gap:11px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px}
+.al-ic{width:30px;height:30px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.al-ic svg{width:15px;height:15px;stroke:#fff;stroke-width:2.3}
+.al-t{font-size:13px;font-weight:600}.al-d{font-size:11.5px;color:var(--t2);margin-top:1px}
+.dd{cursor:pointer}.dd:hover .arw{transform:translateX(4px)}
+.dd-ic{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:11px}
+.dd-ic svg{width:22px;height:22px;stroke:#fff;stroke-width:2}
+.dd-t{font-size:15px;font-weight:700}.dd-d{font-size:12px;color:var(--t2);margin:4px 0 10px;line-height:1.45}
+.dd-st{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border-light);padding-top:9px}
+.dd-mn b{font-size:15px;font-weight:700}.dd-mn span{font-size:10.5px;color:var(--t3)}
+.arw{color:var(--blue);font-size:17px;transition:transform .2s}
+.wf-r{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.wf-l{width:130px;font-size:12px;color:var(--t2);flex-shrink:0}
+.wf-tr{flex:1;height:20px;background:var(--border-light);border-radius:5px;position:relative;overflow:hidden}
+.wf-b{height:100%;border-radius:5px;display:flex;align-items:center;padding-left:8px}
+.wf-b span{color:#fff;font-size:10.5px;font-weight:700}
+.wf-v{width:70px;text-align:right;font-size:12px;font-weight:700;flex-shrink:0}
+.pr-r{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.pr-l{width:140px;font-size:12px;color:var(--t2);flex-shrink:0}
+.pr-tr{flex:1;height:7px;background:var(--border-light);border-radius:4px;overflow:hidden}
+.pr-b{height:100%;border-radius:4px}
+.pr-v{width:54px;text-align:right;font-size:12px;font-weight:700}
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.04em;font-weight:700;color:var(--t3);text-align:left;padding:9px 10px;border-bottom:1px solid var(--border-light)}
+td{font-size:12.5px;padding:9px 10px;border-bottom:1px solid var(--border-light)}
+tr:hover td{background:var(--bg)}
+.tpill{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px}
+.mstrip{display:flex;border-top:1px solid var(--border-light);margin-top:12px;padding-top:11px}
+.ms{flex:1;text-align:center}.ms-l{font-size:10px;text-transform:uppercase;color:var(--t3);font-weight:600}.ms-v{font-size:18px;font-weight:700;margin-top:2px}
+.ins{border-radius:10px;padding:13px 15px;margin-top:12px}
+.ins-b{background:var(--blue-s)}.ins-o{background:var(--orange-s)}.ins-g{background:var(--green-s)}.ins-r{background:var(--red-s)}
+.ins-t{font-size:12.5px;font-weight:700;margin-bottom:3px}.ins-d{font-size:12px;color:var(--t2);line-height:1.45}
+.section-t{font-size:13px;font-weight:700;margin:4px 0 10px;color:var(--t1)}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="logo"><div class="logo-ic">S</div><div><div class="logo-tx">Steer Finance</div><div class="logo-sub">Deep-Tech Demo</div></div></div>
+  <div class="nav">
+    <div class="nav-sec">Main</div>
+    <div class="nav-i active" onclick="showPage('overview',this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Overview</div>
+    <div class="nav-i" onclick="showPage('pnl',this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>P&amp;L Analysis</div>
+    <div class="nav-i" onclick="showPage('wc',this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>Working Capital</div>
+    <div class="nav-i" onclick="showPage('bva',this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Budget vs Actual</div>
+    <div class="nav-i" onclick="showPage('cf',this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Cash Flow</div>
+    <div class="nav-sec">Analytics</div>
+    <div class="nav-i" onclick="showPage('rd',this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M12 6v6l4 2"/></svg>R&amp;D &amp; Autonomy</div>
+    <div class="nav-i" onclick="showPage('capital',this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>Capital Returns</div>
+    <div class="nav-sec">Reports</div>
+    <div class="nav-i" onclick="showPage('ifrs',this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>IFRS &amp; Compliance</div>
+  </div>
+  <div class="foot"><div class="avatar">DM</div><div class="foot-tx"><b>CA Darshan Majithia</b><span>Finance Manager</span></div></div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="tb-l"><h1 id="pt">Overview</h1><p id="ps">Group financial performance summary</p></div>
+    <div class="tb-r"><div class="tabs"><div class="tab">WTD</div><div class="tab">MTD</div><div class="tab">QTD</div><div class="tab active">YTD</div></div><button class="exp">Export</button></div>
+  </div>
+  <div class="wrap">
+
+  <!-- OVERVIEW -->
+  <div class="page active" id="overview">
+    <div class="g3">
+      <div class="alert"><div class="al-ic" style="background:var(--red)"><svg fill="none" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg></div><div><div class="al-t">R&amp;D burn above plan</div><div class="al-d">Autonomy stack spend 8.4% over budget YTD</div></div></div>
+      <div class="alert"><div class="al-ic" style="background:var(--orange)"><svg fill="none" viewBox="0 0 24 24"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg></div><div><div class="al-t">DSO drift</div><div class="al-d">Logistics receivables stretched to 61 days</div></div></div>
+      <div class="alert"><div class="al-ic" style="background:var(--green)"><svg fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div><div><div class="al-t">Close on track</div><div class="al-d">Month-end completed in 3 working days</div></div></div>
+    </div>
+    <div class="g4">
+      <div class="kpi"><div class="kpi-ic" style="background:linear-gradient(135deg,#0071E3,#32ADE6)"><svg fill="none" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="kpi-lb">Revenue YTD</div><div class="kpi-vl">AED 312.4M</div><div><span class="pill p-up">&#9650; 18.6%</span> <span class="kpi-ft">vs PY</span></div></div>
+      <div class="kpi"><div class="kpi-ic" style="background:linear-gradient(135deg,#BF5AF2,#0071E3)"><svg fill="none" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div class="kpi-lb">EBITDA Margin</div><div class="kpi-vl">14.8%</div><div><span class="pill p-up">&#9650; 120 bps</span> <span class="kpi-ft">vs PY</span></div></div>
+      <div class="kpi"><div class="kpi-ic" style="background:linear-gradient(135deg,#FF9F0A,#E8860A)"><svg fill="none" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M12 6v6l4 2"/></svg></div><div class="kpi-lb">R&amp;D Capitalised</div><div class="kpi-vl">AED 41.2M</div><div><span class="pill p-up">&#9650; 22.4%</span> <span class="kpi-ft">vs PY</span></div></div>
+      <div class="kpi"><div class="kpi-ic" style="background:linear-gradient(135deg,#30D158,#1A9E42)"><svg fill="none" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div><div class="kpi-lb">Free Cash Flow</div><div class="kpi-vl">AED 28.9M</div><div><span class="pill p-dn">&#9660; 6.1%</span> <span class="kpi-ft">vs PY</span></div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ch-h"><div><div class="ch-t">Revenue &amp; EBITDA Trend</div><div class="ch-s">Quarterly, AED M</div></div></div><div class="legend"><div class="lg"><div class="lg-d" style="background:#0071E3"></div>Revenue</div><div class="lg"><div class="lg-d" style="background:#BF5AF2"></div>EBITDA</div></div><div class="cv"><canvas id="ov1" role="img" aria-label="Revenue and EBITDA quarterly trend"></canvas></div></div>
+      <div class="card"><div class="ch-h"><div><div class="ch-t">Revenue by Stream</div><div class="ch-s">YTD contribution</div></div></div><div class="legend"><div class="lg"><div class="lg-d" style="background:#0071E3"></div>Autonomy Licensing</div><div class="lg"><div class="lg-d" style="background:#32ADE6"></div>Logistics Fleet</div><div class="lg"><div class="lg-d" style="background:#BF5AF2"></div>Defense Contracts</div><div class="lg"><div class="lg-d" style="background:#FF9F0A"></div>Support &amp; Services</div></div><div class="cv"><canvas id="ov2" role="img" aria-label="Revenue by stream donut"></canvas></div></div>
+    </div>
+    <div class="section-t">Drill-down modules</div>
+    <div class="g3">
+      <div class="card dd" onclick="showPage('pnl',document.querySelectorAll('.nav-i')[1])"><div class="dd-ic" style="background:linear-gradient(135deg,#0071E3,#32ADE6)"><svg fill="none" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div><div class="dd-t">P&amp;L Analysis</div><div class="dd-d">Revenue bridge, margin by stream and cost structure breakdown.</div><div class="dd-st"><div class="dd-mn"><b>14.8%</b><span> EBITDA margin</span></div><div class="arw">&rarr;</div></div></div>
+      <div class="card dd" onclick="showPage('rd',document.querySelectorAll('.nav-i')[5])"><div class="dd-ic" style="background:linear-gradient(135deg,#FF9F0A,#E8860A)"><svg fill="none" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M12 6v6l4 2"/></svg></div><div class="dd-t">R&amp;D &amp; Autonomy</div><div class="dd-d">Capitalised vs expensed R&amp;D, program spend and capex intensity.</div><div class="dd-st"><div class="dd-mn"><b>AED 41.2M</b><span> capitalised</span></div><div class="arw">&rarr;</div></div></div>
+      <div class="card dd" onclick="showPage('cf',document.querySelectorAll('.nav-i')[4])"><div class="dd-ic" style="background:linear-gradient(135deg,#30D158,#1A9E42)"><svg fill="none" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="dd-t">Cash Flow</div><div class="dd-d">Operating, investing and financing flows with FCF reconciliation.</div><div class="dd-st"><div class="dd-mn"><b>AED 28.9M</b><span> free cash flow</span></div><div class="arw">&rarr;</div></div></div>
+    </div>
+  </div>
+
+  <!-- P&L -->
+  <div class="page" id="pnl">
+    <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> &rsaquo; P&amp;L Analysis</div>
+    <div class="g4">
+      <div class="kpi"><div class="kpi-lb">Revenue</div><div class="kpi-vl">AED 312.4M</div><span class="pill p-up">&#9650; 18.6%</span></div>
+      <div class="kpi"><div class="kpi-lb">Gross Margin</div><div class="kpi-vl">34.2%</div><span class="pill p-up">&#9650; 90 bps</span></div>
+      <div class="kpi"><div class="kpi-lb">EBITDA</div><div class="kpi-vl">AED 46.2M</div><span class="pill p-up">&#9650; 21.0%</span></div>
+      <div class="kpi"><div class="kpi-lb">Net Margin</div><div class="kpi-vl">7.9%</div><span class="pill p-dn">&#9660; 40 bps</span></div>
+    </div>
+    <div class="g31">
+      <div class="card"><div class="ch-t">Revenue to Net Profit Bridge</div><div class="ch-s">AED M, YTD</div><div style="margin-top:14px">
+        <div class="wf-r"><div class="wf-l">Revenue</div><div class="wf-tr"><div class="wf-b" style="width:100%;background:#0071E3"><span>312.4</span></div></div><div class="wf-v">312.4</div></div>
+        <div class="wf-r"><div class="wf-l">COGS</div><div class="wf-tr"><div class="wf-b" style="width:66%;background:#FF3B30"><span>-205.6</span></div></div><div class="wf-v">106.8</div></div>
+        <div class="wf-r"><div class="wf-l">R&amp;D (expensed)</div><div class="wf-tr"><div class="wf-b" style="width:18%;background:#FF9F0A"><span>-31.4</span></div></div><div class="wf-v">75.4</div></div>
+        <div class="wf-r"><div class="wf-l">SG&amp;A</div><div class="wf-tr"><div class="wf-b" style="width:11%;background:#FF9F0A"><span>-18.2</span></div></div><div class="wf-v">57.2</div></div>
+        <div class="wf-r"><div class="wf-l">D&amp;A</div><div class="wf-tr"><div class="wf-b" style="width:8%;background:#BF5AF2"><span>-22.4</span></div></div><div class="wf-v">34.8</div></div>
+        <div class="wf-r"><div class="wf-l">Tax &amp; Other</div><div class="wf-tr"><div class="wf-b" style="width:6%;background:#FF3B30"><span>-10.1</span></div></div><div class="wf-v">24.7</div></div>
+        <div class="wf-r"><div class="wf-l"><b>Net Profit</b></div><div class="wf-tr"><div class="wf-b" style="width:8%;background:#30D158"><span>24.7</span></div></div><div class="wf-v">24.7</div></div>
+      </div></div>
+      <div class="card"><div class="ch-t">Margin by Stream</div><div class="ch-s">Gross margin %</div><div class="cv" style="height:280px"><canvas id="pnl1" role="img" aria-label="Margin by stream"></canvas></div></div>
+    </div>
+    <div class="card"><div class="ch-t">Cost Structure Detail</div>
+      <table><thead><tr><th>Cost Line</th><th>YTD AED M</th><th>% of Revenue</th><th>PY %</th><th>Variance</th></tr></thead><tbody>
+        <tr><td>Hardware &amp; components</td><td>118.4</td><td>37.9%</td><td>39.2%</td><td><span class="tpill p-up">&#9660; 130 bps</span></td></tr>
+        <tr><td>Engineering payroll</td><td>62.8</td><td>20.1%</td><td>19.4%</td><td><span class="tpill p-wn">&#9650; 70 bps</span></td></tr>
+        <tr><td>Cloud &amp; compute</td><td>24.4</td><td>7.8%</td><td>6.9%</td><td><span class="tpill p-wn">&#9650; 90 bps</span></td></tr>
+        <tr><td>R&amp;D expensed (non-cap)</td><td>31.4</td><td>10.1%</td><td>11.0%</td><td><span class="tpill p-up">&#9660; 90 bps</span></td></tr>
+        <tr><td>SG&amp;A</td><td>18.2</td><td>5.8%</td><td>6.1%</td><td><span class="tpill p-up">&#9660; 30 bps</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <!-- WORKING CAPITAL -->
+  <div class="page" id="wc">
+    <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> &rsaquo; Working Capital</div>
+    <div class="g4">
+      <div class="kpi"><div class="kpi-lb">DSO</div><div class="kpi-vl">61 days</div><span class="pill p-wn">&#9650; 6 days</span></div>
+      <div class="kpi"><div class="kpi-lb">DIO</div><div class="kpi-vl">48 days</div><span class="pill p-up">&#9660; 3 days</span></div>
+      <div class="kpi"><div class="kpi-lb">DPO</div><div class="kpi-vl">58 days</div><span class="pill p-up">&#9650; 4 days</span></div>
+      <div class="kpi"><div class="kpi-lb">Cash Conversion Cycle</div><div class="kpi-vl">51 days</div><span class="pill p-dn">&#9650; 5 days</span></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ch-t">CCC Components Trend</div><div class="ch-s">Days, last 6 quarters</div><div class="legend"><div class="lg"><div class="lg-d" style="background:#0071E3"></div>DSO</div><div class="lg"><div class="lg-d" style="background:#FF9F0A"></div>DIO</div><div class="lg"><div class="lg-d" style="background:#30D158"></div>DPO</div></div><div class="cv"><canvas id="wc1" role="img" aria-label="CCC components trend"></canvas></div></div>
+      <div class="card"><div class="ch-t">AR Ageing</div><div class="ch-s">AED M by bucket</div><div class="cv"><canvas id="wc2" role="img" aria-label="AR ageing"></canvas></div>
+        <div class="mstrip"><div class="ms"><div class="ms-l">Current</div><div class="ms-v" style="color:#30D158">62%</div></div><div class="ms"><div class="ms-l">31-60d</div><div class="ms-v" style="color:#FF9F0A">24%</div></div><div class="ms"><div class="ms-l">60+d</div><div class="ms-v" style="color:#FF3B30">14%</div></div></div>
+      </div>
+    </div>
+    <div class="ins ins-o"><div class="ins-t">Working capital watch</div><div class="ins-d">Logistics fleet receivables drove a 6-day rise in DSO. Recommend milestone-based billing on multi-year autonomy contracts and tighter credit terms on new logistics accounts.</div></div>
+  </div>
+
+  <!-- BVA -->
+  <div class="page" id="bva">
+    <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> &rsaquo; Budget vs Actual</div>
+    <div class="g2">
+      <div class="card"><div class="ch-t">Revenue: Budget vs Actual</div><div class="ch-s">AED M, YTD by quarter</div><div class="legend"><div class="lg"><div class="lg-d" style="background:#AEAEB2"></div>Budget</div><div class="lg"><div class="lg-d" style="background:#0071E3"></div>Actual</div></div><div class="cv"><canvas id="bva1" role="img" aria-label="Revenue budget vs actual"></canvas></div></div>
+      <div class="card"><div class="ch-t">EBITDA: Budget vs Actual</div><div class="ch-s">AED M, YTD by quarter</div><div class="legend"><div class="lg"><div class="lg-d" style="background:#AEAEB2"></div>Budget</div><div class="lg"><div class="lg-d" style="background:#BF5AF2"></div>Actual</div></div><div class="cv"><canvas id="bva2" role="img" aria-label="EBITDA budget vs actual"></canvas></div></div>
+    </div>
+    <div class="card"><div class="ch-t">Department Cost Variance</div><div class="ch-s">Actual vs budget, YTD</div><div style="margin-top:12px">
+      <div class="pr-r"><div class="pr-l">Engineering / R&amp;D</div><div class="pr-tr"><div class="pr-b" style="width:108%;max-width:100%;background:#FF3B30"></div></div><div class="pr-v">+8.4%</div></div>
+      <div class="pr-r"><div class="pr-l">Cloud &amp; Compute</div><div class="pr-tr"><div class="pr-b" style="width:92%;background:#FF9F0A"></div></div><div class="pr-v">+5.1%</div></div>
+      <div class="pr-r"><div class="pr-l">Operations</div><div class="pr-tr"><div class="pr-b" style="width:78%;background:#30D158"></div></div><div class="pr-v">-3.2%</div></div>
+      <div class="pr-r"><div class="pr-l">Sales &amp; BD</div><div class="pr-tr"><div class="pr-b" style="width:84%;background:#30D158"></div></div><div class="pr-v">-1.6%</div></div>
+      <div class="pr-r"><div class="pr-l">G&amp;A</div><div class="pr-tr"><div class="pr-b" style="width:74%;background:#30D158"></div></div><div class="pr-v">-4.8%</div></div>
+    </div></div>
+  </div>
+
+  <!-- CASH FLOW -->
+  <div class="page" id="cf">
+    <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> &rsaquo; Cash Flow</div>
+    <div class="g4">
+      <div class="kpi"><div class="kpi-lb">Operating CF</div><div class="kpi-vl">AED 68.4M</div><span class="pill p-up">&#9650; 14.2%</span></div>
+      <div class="kpi"><div class="kpi-lb">Investing CF</div><div class="kpi-vl">-AED 39.5M</div><span class="pill p-wn">&#9650; 28.0%</span></div>
+      <div class="kpi"><div class="kpi-lb">Financing CF</div><div class="kpi-vl">-AED 8.2M</div><span class="pill p-up">&#9660; 4.0%</span></div>
+      <div class="kpi"><div class="kpi-lb">Free Cash Flow</div><div class="kpi-vl">AED 28.9M</div><span class="pill p-dn">&#9660; 6.1%</span></div>
+    </div>
+    <div class="g31">
+      <div class="card"><div class="ch-t">Cash Flow Bridge</div><div class="ch-s">AED M, opening to closing cash</div><div style="margin-top:14px">
+        <div class="wf-r"><div class="wf-l">Opening cash</div><div class="wf-tr"><div class="wf-b" style="width:55%;background:#AEAEB2"><span>54.2</span></div></div><div class="wf-v">54.2</div></div>
+        <div class="wf-r"><div class="wf-l">Operating CF</div><div class="wf-tr"><div class="wf-b" style="width:68%;background:#30D158"><span>+68.4</span></div></div><div class="wf-v">122.6</div></div>
+        <div class="wf-r"><div class="wf-l">Capex / R&amp;D</div><div class="wf-tr"><div class="wf-b" style="width:40%;background:#FF3B30"><span>-39.5</span></div></div><div class="wf-v">83.1</div></div>
+        <div class="wf-r"><div class="wf-l">Financing</div><div class="wf-tr"><div class="wf-b" style="width:9%;background:#FF9F0A"><span>-8.2</span></div></div><div class="wf-v">74.9</div></div>
+        <div class="wf-r"><div class="wf-l"><b>Closing cash</b></div><div class="wf-tr"><div class="wf-b" style="width:75%;background:#0071E3"><span>74.9</span></div></div><div class="wf-v">74.9</div></div>
+      </div></div>
+      <div class="card"><div class="ch-t">Capex vs Depreciation</div><div class="ch-s">AED M, quarterly</div><div class="cv" style="height:280px"><canvas id="cf1" role="img" aria-label="Capex vs depreciation"></canvas></div></div>
+    </div>
+    <div class="ins ins-b"><div class="ins-t">FCF reconciliation</div><div class="ins-d">FCF of AED 28.9M reflects elevated investing outflow as autonomy-stack capitalised development and fleet capex stepped up. Underlying operating cash conversion remains strong at 1.48x net profit.</div></div>
+  </div>
+
+  <!-- R&D & AUTONOMY -->
+  <div class="page" id="rd">
+    <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> &rsaquo; R&amp;D &amp; Autonomy</div>
+    <div class="g4">
+      <div class="kpi"><div class="kpi-ic" style="background:linear-gradient(135deg,#FF9F0A,#E8860A)"><svg fill="none" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M12 6v6l4 2"/></svg></div><div class="kpi-lb">Total R&amp;D Spend</div><div class="kpi-vl">AED 72.6M</div><span class="pill p-up">&#9650; 19.8%</span></div>
+      <div class="kpi"><div class="kpi-lb">Capitalised</div><div class="kpi-vl">AED 41.2M</div><span class="pill p-up">56.8% of R&amp;D</span></div>
+      <div class="kpi"><div class="kpi-lb">Expensed</div><div class="kpi-vl">AED 31.4M</div><span class="pill p-wn">43.2% of R&amp;D</span></div>
+      <div class="kpi"><div class="kpi-lb">R&amp;D Intensity</div><div class="kpi-vl">23.2%</div><span class="pill p-wn">% of revenue</span></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ch-t">R&amp;D: Capitalised vs Expensed</div><div class="ch-s">AED M, quarterly split</div><div class="legend"><div class="lg"><div class="lg-d" style="background:#0071E3"></div>Capitalised (IAS 38)</div><div class="lg"><div class="lg-d" style="background:#FF9F0A"></div>Expensed</div></div><div class="cv"><canvas id="rd1" role="img" aria-label="RD capitalised vs expensed"></canvas></div></div>
+      <div class="card"><div class="ch-t">Program Spend</div><div class="ch-s">YTD by autonomy program</div><div class="cv"><canvas id="rd2" role="img" aria-label="Program spend"></canvas></div></div>
+    </div>
+    <div class="card"><div class="ch-t">Capitalised Development by Program</div>
+      <table><thead><tr><th>Program</th><th>Spend AED M</th><th>Capitalised AED M</th><th>Cap Rate</th><th>Amort. Period</th><th>Stage</th></tr></thead><tbody>
+        <tr><td>Perception stack v4</td><td>26.8</td><td>18.4</td><td>68.7%</td><td>4 years</td><td><span class="tpill p-up">Development</span></td></tr>
+        <tr><td>Fleet control platform</td><td>19.2</td><td>11.6</td><td>60.4%</td><td>5 years</td><td><span class="tpill p-up">Development</span></td></tr>
+        <tr><td>Defense autonomy module</td><td>14.4</td><td>8.2</td><td>56.9%</td><td>3 years</td><td><span class="tpill p-wn">Research</span></td></tr>
+        <tr><td>Simulation &amp; validation</td><td>12.2</td><td>3.0</td><td>24.6%</td><td>3 years</td><td><span class="tpill p-wn">Research</span></td></tr>
+      </tbody></table>
+    </div>
+    <div class="ins ins-b"><div class="ins-t">IAS 38 capitalisation judgement</div><div class="ins-d">Development costs are capitalised only once technical feasibility, intent and probable future economic benefit are demonstrated. Research-phase spend on the defense and simulation programs remains expensed until the recognition criteria are met.</div></div>
+  </div>
+
+  <!-- CAPITAL RETURNS -->
+  <div class="page" id="capital">
+    <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> &rsaquo; Capital Returns</div>
+    <div class="g4">
+      <div class="kpi"><div class="kpi-lb">ROCE</div><div class="kpi-vl">12.6%</div><span class="pill p-up">&#9650; 80 bps</span></div>
+      <div class="kpi"><div class="kpi-lb">RONA</div><div class="kpi-vl">14.1%</div><span class="pill p-up">&#9650; 60 bps</span></div>
+      <div class="kpi"><div class="kpi-lb">ROE</div><div class="kpi-vl">16.8%</div><span class="pill p-up">&#9650; 110 bps</span></div>
+      <div class="kpi"><div class="kpi-lb">Asset Turnover</div><div class="kpi-vl">0.92x</div><span class="pill p-dn">&#9660; 0.04x</span></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ch-t">DuPont Decomposition</div><div class="ch-s">ROE drivers</div><div style="margin-top:14px">
+        <div class="wf-r"><div class="wf-l">Net margin</div><div class="wf-tr"><div class="wf-b" style="width:40%;background:#0071E3"><span>7.9%</span></div></div><div class="wf-v">7.9%</div></div>
+        <div class="wf-r"><div class="wf-l">Asset turnover</div><div class="wf-tr"><div class="wf-b" style="width:46%;background:#32ADE6"><span>0.92x</span></div></div><div class="wf-v">0.92x</div></div>
+        <div class="wf-r"><div class="wf-l">Equity multiplier</div><div class="wf-tr"><div class="wf-b" style="width:58%;background:#BF5AF2"><span>2.31x</span></div></div><div class="wf-v">2.31x</div></div>
+        <div class="wf-r"><div class="wf-l"><b>ROE</b></div><div class="wf-tr"><div class="wf-b" style="width:84%;background:#30D158"><span>16.8%</span></div></div><div class="wf-v">16.8%</div></div>
+      </div></div>
+      <div class="card"><div class="ch-t">Returns Trend</div><div class="ch-s">Last 6 quarters, %</div><div class="legend"><div class="lg"><div class="lg-d" style="background:#0071E3"></div>ROCE</div><div class="lg"><div class="lg-d" style="background:#30D158"></div>ROE</div></div><div class="cv"><canvas id="cap1" role="img" aria-label="Returns trend"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- IFRS -->
+  <div class="page" id="ifrs">
+    <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> &rsaquo; IFRS &amp; Compliance</div>
+    <div class="g3">
+      <div class="kpi"><div class="kpi-lb">Intangibles NBV</div><div class="kpi-vl">AED 96.4M</div><span class="pill p-up">IAS 38</span></div>
+      <div class="kpi"><div class="kpi-lb">Capitalised Dev. YTD</div><div class="kpi-vl">AED 41.2M</div><span class="pill p-up">IAS 38</span></div>
+      <div class="kpi"><div class="kpi-lb">Lease Liabilities</div><div class="kpi-vl">AED 22.8M</div><span class="pill p-wn">IFRS 16</span></div>
+    </div>
+    <div class="card"><div class="ch-t">Intangible Assets Register (IAS 38)</div>
+      <table><thead><tr><th>Asset</th><th>Cost AED M</th><th>Acc. Amort.</th><th>NBV AED M</th><th>Remaining Life</th><th>Amort. Rate</th></tr></thead><tbody>
+        <tr><td>Perception stack v4</td><td>52.4</td><td>14.8</td><td>37.6</td><td>3.1 yrs</td><td>25%</td></tr>
+        <tr><td>Fleet control platform</td><td>38.6</td><td>9.2</td><td>29.4</td><td>3.8 yrs</td><td>20%</td></tr>
+        <tr><td>Defense autonomy module</td><td>21.2</td><td>6.4</td><td>14.8</td><td>2.2 yrs</td><td>33%</td></tr>
+        <tr><td>Acquired patents</td><td>18.8</td><td>4.2</td><td>14.6</td><td>6.5 yrs</td><td>10%</td></tr>
+      </tbody></table>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ch-t">Revenue Recognition (IFRS 15)</div>
+        <table><thead><tr><th>Stream</th><th>Method</th><th>Timing</th></tr></thead><tbody>
+          <tr><td>Autonomy licensing</td><td>Over time</td><td>Subscription term</td></tr>
+          <tr><td>Logistics fleet</td><td>Over time</td><td>Usage / milestone</td></tr>
+          <tr><td>Defense contracts</td><td>Over time</td><td>% completion</td></tr>
+          <tr><td>Hardware &amp; support</td><td>Point in time</td><td>On delivery</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card"><div class="ch-t">Impairment Review (IAS 36)</div>
+        <table><thead><tr><th>CGU</th><th>Carrying AED M</th><th>Recoverable</th><th>Status</th></tr></thead><tbody>
+          <tr><td>Autonomy software</td><td>67.0</td><td>84.2</td><td><span class="tpill p-up">No impairment</span></td></tr>
+          <tr><td>Defense module</td><td>14.8</td><td>15.6</td><td><span class="tpill p-wn">Headroom thin</span></td></tr>
+          <tr><td>Logistics fleet</td><td>31.4</td><td>38.9</td><td><span class="tpill p-up">No impairment</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <div class="ins ins-b"><div class="ins-t">IAS 38: development cost capitalisation</div><div class="ins-d">For a software-defined autonomy business, the split between research (expensed) and development (capitalised) is the most material judgement on the balance sheet. Capitalisation begins only when feasibility, intent to complete, and probable future benefit are demonstrable, with amortisation aligned to each program's expected useful life.</div></div>
+  </div>
+
+  </div>
+</div>
+
+<script>
+Chart.defaults.color='#AEAEB2';Chart.defaults.borderColor='#F2F2F7';Chart.defaults.font.family="'Figtree', sans-serif";Chart.defaults.font.size=11;Chart.defaults.plugins.legend.display=false;
+const Q=['Q1','Q2','Q3','Q4'];const Q6=['Q3 24','Q4 24','Q1 25','Q2 25','Q3 25','Q4 25'];
+const built={};
+function gax(stack){return{x:{grid:{display:false},stacked:!!stack},y:{grid:{color:'#F2F2F7'},stacked:!!stack,beginAtZero:true}}}
+function line(id,labels,sets){new Chart(document.getElementById(id),{type:'line',data:{labels,datasets:sets.map(s=>({label:s.n,data:s.d,borderColor:s.c,backgroundColor:'transparent',tension:.4,pointRadius:4,pointBackgroundColor:s.c,pointBorderColor:'#fff',pointBorderWidth:2,borderWidth:2.5}))},options:{responsive:true,maintainAspectRatio:false,scales:gax()}})}
+function bar(id,labels,sets,stack){new Chart(document.getElementById(id),{type:'bar',data:{labels,datasets:sets.map(s=>({label:s.n,data:s.d,backgroundColor:s.c,borderRadius:4,borderSkipped:false}))},options:{responsive:true,maintainAspectRatio:false,scales:gax(stack)}})}
+function donut(id,labels,data,colors){new Chart(document.getElementById(id),{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:3,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'71%'}})}
+
+function buildCharts(p){
+ if(built[p])return;built[p]=true;
+ if(p==='overview'){
+   line('ov1',Q,[{n:'Revenue',d:[68,74,82,88.4],c:'#0071E3'},{n:'EBITDA',d:[9.2,10.8,12.6,13.6],c:'#BF5AF2'}]);
+   donut('ov2',['Autonomy Licensing','Logistics Fleet','Defense Contracts','Support & Services'],[42,28,21,9],['#0071E3','#32ADE6','#BF5AF2','#FF9F0A']);
+ }
+ if(p==='pnl'){bar('pnl1',['Autonomy','Logistics','Defense','Support'],[{n:'GM',d:[48,28,36,22],c:'#0071E3'}]);}
+ if(p==='wc'){
+   line('wc1',Q6,[{n:'DSO',d:[54,55,57,58,60,61],c:'#0071E3'},{n:'DIO',d:[52,51,50,49,49,48],c:'#FF9F0A'},{n:'DPO',d:[51,53,54,55,57,58],c:'#30D158'}]);
+   bar('wc2',['Current','31-60d','60-90d','90+d'],[{n:'AR',d:[42.6,16.5,6.8,2.8],c:'#0071E3'}]);
+ }
+ if(p==='bva'){
+   bar('bva1',Q,[{n:'Budget',d:[70,72,80,84],c:'#AEAEB2'},{n:'Actual',d:[68,74,82,88.4],c:'#0071E3'}]);
+   bar('bva2',Q,[{n:'Budget',d:[9.8,10.4,11.8,12.8],c:'#AEAEB2'},{n:'Actual',d:[9.2,10.8,12.6,13.6],c:'#BF5AF2'}]);
+ }
+ if(p==='cf'){bar('cf1',Q,[{n:'Capex',d:[8.4,9.6,10.2,11.3],c:'#0071E3'},{n:'Depreciation',d:[5.2,5.4,5.7,6.1],c:'#BF5AF2'}]);}
+ if(p==='rd'){
+   bar('rd1',Q,[{n:'Capitalised',d:[9.2,10.4,10.6,11.0],c:'#0071E3'},{n:'Expensed',d:[7.4,7.8,8.0,8.2],c:'#FF9F0A'}],true);
+   donut('rd2',['Perception','Fleet control','Defense','Simulation'],[26.8,19.2,14.4,12.2],['#0071E3','#32ADE6','#BF5AF2','#FF9F0A']);
+ }
+ if(p==='capital'){line('cap1',Q6,[{n:'ROCE',d:[11.2,11.5,11.8,12.0,12.4,12.6],c:'#0071E3'},{n:'ROE',d:[14.8,15.2,15.6,16.0,16.4,16.8],c:'#30D158'}]);}
+}
+
+function showPage(id,el){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav-i').forEach(n=>n.classList.remove('active'));
+ if(el)el.classList.add('active');
+ const t={overview:['Overview','Group financial performance summary'],pnl:['P&L Analysis','Profitability and cost structure'],wc:['Working Capital','Liquidity and cash conversion'],bva:['Budget vs Actual','Plan variance analysis'],cf:['Cash Flow','Operating, investing and financing'],rd:['R&D & Autonomy','Development spend and capitalisation'],capital:['Capital Returns','Return on capital metrics'],ifrs:['IFRS & Compliance','Technical accounting positions']};
+ document.getElementById('pt').textContent=t[id][0];document.getElementById('ps').textContent=t[id][1];
+ buildCharts(id);window.scrollTo(0,0);
+}
+buildCharts('overview');
+</script>
+</body>
+</html>
